@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Phase 2 "Live Chat-List Scan": the flagship feature — reads the WhatsApp
+         chat list while the user scrolls to bulk-capture unsaved numbers.
+         Highest-scrutiny special access; full compliance flow (in-app
+         disclosure before Settings redirect, kill switch, transparency
+         notification while active) per desain-arsitektur-teknikal.md section 4.
+         Only merged into the "full" and "accessibilityOnly" editions — see
+         app/build.gradle.kts and src/full|accessibilityOnly/AndroidManifest.xml,
+         which each point at this file via manifest merging. -->
+    <application>
+        <service
+            android:name="com.smartsave.contacts.accessibility.WhatsAppAccessibilityService"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config" />
+        </service>
+    </application>
+
+</manifest>

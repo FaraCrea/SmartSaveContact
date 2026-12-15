@@ -1,0 +1,17 @@
+org.gradle.jvmargs=-Xmx2560m -Dfile.encoding=UTF-8
+org.gradle.parallel=true
+org.gradle.caching=true
+org.gradle.java.installations.paths=C\:\\Program Files\\Microsoft\\jdk-17.0.19.10-hotspot,C\:\\Program Files\\Microsoft\\jdk-21.0.11.10-hotspot
+org.gradle.java.installations.auto-detect=true
+android.useAndroidX=true
+android.nonTransitiveRClass=true
+kotlin.code.style=official
+
+# Release signing — see keystore/smartsave-release.jks. This keystore is the
+# app's permanent identity: losing it means you can never publish an update
+# to the same Play Store listing again. Back it up somewhere safe, outside
+# this machine, not just here.
+RELEASE_STORE_FILE=keystore/smartsave-release.jks
+RELEASE_STORE_PASSWORD=CHANGE_ME
+RELEASE_KEY_ALIAS=smartsave
+RELEASE_KEY_PASSWORD=CHANGE_ME

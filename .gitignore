@@ -1,0 +1,16 @@
+# secrets
+tools/.github_token
+SmartSaveContacts/keystore/
+SmartSaveContacts/gradle.properties
+SmartSaveContacts/local.properties
+*.jks
+*.keystore
+_pw.txt
+# build output
+build/
+.gradle/
+.kotlin/
+*.apk
+*.aab
+__pycache__/
+.claude/

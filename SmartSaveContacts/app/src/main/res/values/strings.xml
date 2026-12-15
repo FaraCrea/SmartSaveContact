@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SmartSave Contacts</string>
+    <string name="share_receiver_label">Simpan ke SmartSave</string>
+    <string name="notification_listener_label">SmartSave Notification Capture</string>
+    <string name="accessibility_service_description">SmartSave Contacts membaca layar WhatsApp/WhatsApp Business — hanya judul chat yang berupa nomor telepon belum tersimpan — untuk mendeteksi kontak baru saat kamu scroll daftar chat. Hanya aktif jika kamu nyalakan manual di sini, dan bisa dimatikan kapan saja. Data diproses di perangkat, tidak dikirim ke server manapun. Tidak berafiliasi dengan WhatsApp LLC.</string>
+
+    <!-- Common -->
+    <string name="common_save">Simpan</string>
+    <string name="common_saved_notice">Tersimpan.</string>
+    <string name="common_cancel">Batal</string>
+    <string name="common_scanning">Memindai…</string>
+    <string name="common_error_with_message">Error: %1$s</string>
+    <string name="error_generic_image">Gagal memproses gambar</string>
+    <string name="status_line">\nStatus: %1$s</string>
+    <string name="status_active">AKTIF</string>
+    <string name="status_inactive">BELUM AKTIF</string>
+    <string name="btn_understand_enable">Saya Paham, Aktifkan di Pengaturan</string>
+    <string name="btn_open_settings_disable">Buka Pengaturan (Matikan)</string>
+
+    <!-- Home -->
+    <string name="home_subtitle">Simpan nomor yang belum tersimpan — tanpa izin sensitif.</string>
+    <string name="home_btn_accessibility">  Live Chat-List Scan (Fitur Andalan)</string>
+    <string name="home_btn_paste">  Paste Teks / Nomor</string>
+    <string name="home_btn_ocr">  Scan dari Gambar (OCR)</string>
+    <string name="home_btn_review">  Review &amp; Simpan</string>
+    <string name="home_btn_sharecard">  Kartu Kontak-ku</string>
+    <string name="home_btn_naming_settings">  Pengaturan Nama &amp; File</string>
+    <string name="home_btn_settings">  Pengaturan</string>
+    <string name="home_btn_calllog">  Scan Log Panggilan</string>
+    <string name="home_btn_notification_capture">  Notification Capture</string>
+    <string name="home_section_power_user">Power-user:</string>
+    <string name="home_btn_sheets_sync">  Sync Google Sheets</string>
+
+    <!-- Paste Text -->
+    <string name="paste_title">Paste Teks / Nomor</string>
+    <string name="paste_subtitle">Tempel teks dari chat, SMS, atau catatan. Nomor akan otomatis terdeteksi.</string>
+    <string name="paste_field_label">Teks berisi nomor telepon</string>
+    <string name="paste_none_found">Tidak ada nomor valid ditemukan di teks ini.</string>
+    <string name="paste_btn_extract">Ekstrak Nomor</string>
+
+    <!-- OCR -->
+    <string name="ocr_title">Scan dari Gambar</string>
+    <string name="ocr_subtitle">Pilih screenshot atau foto yang memuat nomor telepon. Diproses di perangkat (ML Kit), tanpa izin galeri.</string>
+    <string name="ocr_btn_pick_image">Pilih Gambar</string>
+    <string name="ocr_processing">Membaca teks dari gambar…</string>
+    <string name="ocr_none_found">Tidak ada nomor valid ditemukan di gambar ini.</string>
+
+    <!-- Share Card -->
+    <string name="sharecard_title">Kartu Kontak-ku</string>
+    <string name="sharecard_subtitle">Simpan nama &amp; nomor kamu sekali, lalu bagikan sebagai kartu kontak — orang lain tinggal ketuk untuk simpan.</string>
+    <string name="sharecard_field_name">Nama</string>
+    <string name="sharecard_field_number">Nomor WhatsApp</string>
+    <string name="sharecard_btn_share">Bagikan Kartu Kontak</string>
+    <string name="sharecard_btn_show_qr">Tampilkan QR Code</string>
+    <string name="sharecard_qr_content_description">QR Code kartu kontak</string>
+    <string name="sharecard_qr_hint">Orang lain tinggal scan pakai kamera HP untuk simpan kontakmu.</string>
+
+    <!-- Call Log -->
+    <string name="calllog_title">Scan Log Panggilan</string>
+    <string name="calllog_subtitle">Pindai nomor dari log panggilan terbaru. Dipicu manual, sekali jalan — tidak berjalan di latar belakang.</string>
+    <string name="calllog_btn_scan">Scan Sekarang</string>
+
+    <!-- Notification Capture -->
+    <string name="notification_title">Notification Capture</string>
+    <string name="notification_desc1">Fitur ini membaca notifikasi WhatsApp/WhatsApp Business yang masuk — khusus judul &amp; pratinjau pesan — untuk mendeteksi nomor yang belum tersimpan secara real-time.</string>
+    <string name="notification_desc2">\nApa yang dibaca: judul &amp; teks notifikasi dari WhatsApp saja. Data diproses di perangkat, tidak dikirim ke server manapun.\nBisa dimatikan kapan saja lewat Settings Android.</string>
+
+    <!-- Accessibility (full + accessibilityOnly editions only) -->
+    <string name="accessibility_title">Live Chat-List Scan</string>
+    <string name="accessibility_desc1">Fitur andalan: begitu kamu buka &amp; scroll daftar chat WhatsApp, semua nomor yang belum tersimpan otomatis terdeteksi — bisa ratusan sekaligus, tanpa buka satu-satu.</string>
+    <string name="accessibility_desc2">\nApa yang dibaca: HANYA teks yang tampil di layar aplikasi WhatsApp/WhatsApp Business (judul chat, dll). Tidak membaca aplikasi lain.\n\nData diproses 100% di perangkat — tidak pernah dikirim ke server manapun. Selama aktif, ada notifikasi permanen supaya kamu selalu tahu kapan fitur ini bekerja. Bisa dimatikan kapan saja lewat Settings Android atau tombol di bawah.\n\nSmartSave Contacts tidak berafiliasi dengan WhatsApp LLC.</string>
+
+    <!-- Naming Settings -->
+    <string name="naming_settings_title">Pengaturan Simpan</string>
+    <string name="naming_settings_subtitle">Atur nama depan (prefix) dan gaya akhiran untuk kontak yang disimpan tanpa nama — berlaku baik simpan 1 atau ratusan sekaligus.</string>
+    <string name="naming_settings_prefix_label">Prefix nama (mis. \"Client-\", \"Prospek-\")</string>
+    <string name="naming_settings_style_label">\nGaya akhiran:</string>
+    <string name="naming_style_last_digits">4 digit terakhir nomor (mis. Lead-7890)</string>
+    <string name="naming_style_number">Angka urut (mis. Client-001, Client-002, ...)</string>
+    <string name="naming_style_letter">Huruf urut (mis. Client-A, Client-B, ...)</string>
+    <string name="naming_settings_example">Contoh: %1$s, ...</string>
+    <string name="naming_settings_export_filename_label">Nama file export (tanpa .vcf/.csv)</string>
+    <string name="naming_settings_btn_save">Simpan Pengaturan</string>
+
+    <!-- Sheets Sync (full edition only) -->
+    <string name="sheets_sync_title">Sync Google Sheets</string>
+    <string name="sheets_sync_desc">Push kontak PENDING langsung ke spreadsheet Google Sheets kamu. Butuh OAuth Client di Google Cloud Console (sekali di awal). Coba dulu dengan spreadsheet uji coba. Kontak yang berhasil dikirim ditandai terkirim dan tidak dikirim ulang.</string>
+    <string name="sheets_sync_field_id">Spreadsheet ID</string>
+    <string name="sheets_sync_authorizing">Meminta izin akses Google Sheets…</string>
+    <string name="sheets_sync_syncing">Mengirim data…</string>
+    <string name="sheets_sync_result">Sukses: %1$d, Gagal: %2$d</string>
+    <string name="sheets_sync_btn_sync">Sync Kontak Pending</string>
+    <string name="sheets_error_no_token_or_consent">Tidak ada token atau consent intent.</string>
+    <string name="sheets_error_authorization_failed">Otorisasi gagal</string>
+    <string name="sheets_error_consent_empty_token">Consent selesai tapi token kosong.</string>
+    <string name="sheets_error_consent_incomplete">Consent belum lengkap, coba lagi.</string>
+    <string name="sheets_error_spreadsheet_id_required">Isi Spreadsheet ID dulu.</string>
+
+    <!-- Review -->
+    <string name="review_title">Review (%1$d pending)</string>
+    <string name="review_btn_select_all">Pilih Semua</string>
+    <string name="review_btn_save_direct">Simpan Langsung ke Kontak</string>
+    <string name="review_btn_export_vcf">Export VCF</string>
+    <string name="review_btn_export_csv">Export CSV</string>
+    <string name="review_btn_dismiss_selected">Abaikan yang Dipilih</string>
+    <string name="review_btn_reset_all">Reset Semua Data Capture</string>
+    <string name="review_reset_dialog_title">Reset semua data capture?</string>
+    <string name="review_reset_dialog_text">Semua nomor yang pernah ke-capture (pending, tersimpan, diabaikan, ter-export) akan dihapus dari daftar lokal supaya bisa di-scan ulang dari nol. Ini TIDAK menghapus kontak yang sudah tersimpan beneran di aplikasi Kontak Android.</string>
+    <string name="review_reset_confirm">Ya, Reset</string>
+    <string name="review_candidate_meta">Sumber: %1$s · Yakin: %2$d%% · %3$s · %4$s</string>
+    <string name="review_title_filtered">Review (%1$d dari %2$d pending)</string>
+    <string name="review_search_hint">Cari nama atau nomor</string>
+    <string name="review_filter_hide_dupes">Sembunyikan duplikat</string>
+    <string name="review_filter_all_tags">Semua tag</string>
+    <string name="review_filter_all_sources">Semua sumber</string>
+    <string name="review_sort_newest">Terbaru</string>
+    <string name="review_sort_confidence">Keyakinan</string>
+    <string name="review_sort_tag">Tag</string>
+    <string name="review_btn_clear_selection">Batal Pilih</string>
+    <string name="review_selected_count">%1$d dipilih</string>
+    <string name="review_btn_dismiss_dupes">Abaikan Semua Duplikat</string>
+    <string name="review_edit_name_title">Ubah nama kontak</string>
+    <string name="review_edit_name_hint">Nama (kosongkan untuk pakai nama otomatis)</string>
+    <string name="review_save_summary">Tersimpan %1$d · duplikat dilewati %2$d · gagal %3$d</string>
+    <string name="review_dismissed_notice">%1$d nomor diabaikan</string>
+    <string name="review_undo">Urungkan</string>
+    <string name="review_empty">Tidak ada nomor yang cocok.</string>
+    <string name="match_new">Baru</string>
+    <string name="match_likely_duplicate">Mungkin sudah ada</string>
+    <string name="match_exact_duplicate">Sudah tersimpan</string>
+    <string name="tag_lead">🏷 Lead</string>
+    <string name="tag_customer">🏷 Customer</string>
+    <string name="tag_personal">🏷 Personal</string>
+    <string name="source_manual_paste">Tempel Manual</string>
+    <string name="source_share_intent">Dibagikan dari App Lain</string>
+    <string name="source_ocr_image">Scan Gambar (OCR)</string>
+    <string name="source_call_log">Log Panggilan</string>
+    <string name="source_notification">Notifikasi WhatsApp</string>
+    <string name="source_accessibility">Live Chat-List Scan</string>
+    <string name="source_chrome_extension">Ekstensi Chrome</string>
+
+    <!-- Share receiver -->
+    <string name="share_receiver_processing">Memindai nomor telepon…</string>
+    <string name="share_receiver_found_count">%1$d nomor ditemukan dan disimpan sebagai draft.</string>
+    <string name="share_receiver_none_found">Tidak ada nomor valid ditemukan.</string>
+    <string name="share_receiver_btn_open_review">Buka &amp; Review</string>
+    <string name="share_receiver_btn_close">Tutup</string>
+
+    <!-- Accessibility ongoing notification (full + accessibilityOnly editions only) -->
+    <string name="accessibility_notification_title">SmartSave sedang memindai WhatsApp</string>
+    <string name="accessibility_notification_text">Ketuk untuk buka pengaturan / matikan kapan saja</string>
+    <string name="accessibility_notification_count">Tertangkap %1$d nomor baru · ketuk untuk buka/matikan</string>
+    <string name="accessibility_notification_channel_name">SmartSave — Notification Capture aktif</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Pengaturan</string>
+    <string name="settings_section_appearance">Tampilan</string>
+    <string name="theme_system">Ikuti Sistem</string>
+    <string name="theme_light">Terang</string>
+    <string name="theme_dark">Gelap</string>
+    <string name="settings_section_language">Bahasa</string>
+    <string name="language_indonesian">Bahasa Indonesia</string>
+    <string name="language_english">English</string>
+    <string name="settings_section_about">Tentang</string>
+    <string name="settings_about_made_by">Dibuat oleh Fara Creative</string>
+    <string name="settings_about_version">Versi %1$s</string>
+    <string name="common_back">Kembali</string>
+    <string name="home_tagline">Simpan nomor yang belum tersimpan — otomatis, tanpa ribet.</string>
+    <string name="home_section_capture">Tangkap nomor dari…</string>
+    <string name="home_section_more">Lainnya</string>
+    <string name="home_pending_title">%1$d nomor menunggu review</string>
+    <string name="home_pending_empty_title">Belum ada nomor baru</string>
+    <string name="home_pending_empty_desc">Nyalakan Live Scan atau tempel teks untuk mulai menangkap nomor.</string>
+    <string name="home_action_review">Review &amp; Simpan</string>
+    <string name="home_tile_paste">Tempel Teks</string>
+    <string name="home_tile_ocr">Scan Gambar</string>
+    <string name="home_tile_calllog">Log Panggilan</string>
+    <string name="home_tile_notification">Notifikasi WA</string>
+    <string name="home_row_sharecard">Kartu Kontak-ku</string>
+    <string name="home_row_sharecard_desc">Bagikan nomor kamu lewat file atau QR</string>
+    <string name="home_row_naming">Pengaturan Simpan</string>
+    <string name="home_row_naming_desc">Nama, label, auto-simpan, file export</string>
+    <string name="home_row_settings">Pengaturan</string>
+    <string name="home_row_settings_desc">Tema dan bahasa</string>
+    <string name="home_row_sheets">Sync Google Sheets</string>
+    <string name="home_row_sheets_desc">Kirim kontak pending ke spreadsheet</string>
+    <string name="livescan_title">Live Scan WhatsApp</string>
+    <string name="livescan_state_on">Aktif — buka WhatsApp lalu scroll daftar chat</string>
+    <string name="livescan_state_paused">Dijeda — geser saklar untuk melanjutkan</string>
+    <string name="livescan_state_off">Belum aktif — nyalakan sekali untuk mulai</string>
+    <string name="livescan_btn_open_whatsapp">Buka WhatsApp</string>
+    <string name="livescan_btn_system_settings">Matikan total di Pengaturan</string>
+    <string name="livescan_btn_details">Detail &amp; privasi</string>
+    <string name="livescan_dialog_title">Aktifkan Live Scan?</string>
+    <string name="livescan_dialog_body">Saat kamu scroll daftar chat WhatsApp, SmartSave membaca HANYA teks yang tampil di layar WhatsApp (judul chat berupa nomor) untuk menemukan nomor yang belum tersimpan.\n\n• Diproses 100% di perangkat, tidak dikirim ke server\n• Ada notifikasi permanen selama aktif\n• Bisa dijeda dari layar depan atau dimatikan kapan saja\n\nDi layar berikutnya: pilih SmartSave Contacts lalu nyalakan.</string>
+    <string name="livescan_dialog_confirm">Saya Paham, Lanjut</string>
+    <string name="accessibility_notification_paused">Dijeda — buka SmartSave untuk melanjutkan</string>
+    <string name="livescan_btn_enable">Nyalakan Live Scan</string>
+    <string name="home_row_stats">Statistik</string>
+    <string name="home_row_stats_desc">Berapa nomor ditangkap &amp; disimpan</string>
+    <string name="review_open_chat">Buka chat WhatsApp</string>
+    <string name="label_section">Label kontak</string>
+    <string name="label_switch_title">Beri label saat simpan</string>
+    <string name="label_switch_desc">Kontak masuk ke grup ini di aplikasi Kontak (mudah difilter)</string>
+    <string name="label_field">Nama label</string>
+    <string name="autosave_section">Auto-simpan</string>
+    <string name="autosave_switch_title">Simpan otomatis</string>
+    <string name="autosave_switch_desc">Nomor baru yang cukup yakin langsung masuk Kontak tanpa review</string>
+    <string name="autosave_min_confidence">Minimal keyakinan: %1$d%%</string>
+    <string name="autosave_daily_limit">Batas per hari: %1$d kontak</string>
+    <string name="autosave_note">Hanya nomor berstatus Baru (bukan duplikat). Bisa dimatikan kapan saja.</string>
+    <string name="stats_title">Statistik</string>
+    <string name="stats_empty">Belum ada data. Tangkap beberapa nomor dulu, nanti ringkasannya muncul di sini.</string>
+    <string name="stats_total">Ditangkap</string>
+    <string name="stats_saved">Tersimpan</string>
+    <string name="stats_pending">Menunggu</string>
+    <string name="stats_last7">7 hari terakhir</string>
+    <string name="stats_by_source">Per sumber</string>
+    <string name="stats_by_status">Per status</string>
+    <string name="stats_status_pending">Menunggu review</string>
+    <string name="stats_status_saved">Tersimpan ke Kontak</string>
+    <string name="stats_status_dismissed">Diabaikan</string>
+    <string name="stats_status_exported">Ter-export</string>
+    <string name="onboarding_skip">Lewati</string>
+    <string name="onboarding_next">Lanjut</string>
+    <string name="onboarding_start">Mulai</string>
+    <string name="onboarding_1_title">Tangkap nomor otomatis</string>
+    <string name="onboarding_1_body">Nyalakan Live Scan, buka WhatsApp, lalu scroll daftar chat. Nomor yang belum tersimpan terdeteksi sendiri. Bisa juga dari teks, gambar, log panggilan, atau notifikasi.</string>
+    <string name="onboarding_2_title">Review lalu simpan</string>
+    <string name="onboarding_2_body">Semua nomor menunggu di satu daftar. Ubah nama, pilih yang mau disimpan, lalu simpan sekaligus ke Kontak. Duplikat otomatis ditandai.</string>
+    <string name="onboarding_3_title">Privasi tetap di HP kamu</string>
+    <string name="onboarding_3_body">Semua diproses di perangkat dan tidak dikirim ke server. Izin hanya diminta saat dibutuhkan, dan fitur bisa dijeda atau dimatikan kapan saja.</string>
+    <string name="backup_section">Cadangan data</string>
+    <string name="backup_desc">Simpan daftar nomor yang sudah ditangkap ke file, lalu pulihkan di HP baru atau setelah data terhapus. Nomor yang sudah ada tidak ditimpa.</string>
+    <string name="backup_btn_export">Buat Cadangan (JSON)</string>
+    <string name="backup_btn_restore">Pulihkan dari File</string>
+    <string name="backup_restored">Dipulihkan %1$d nomor, %2$d sudah ada dan dilewati.</string>
+    <string name="backup_invalid">File ini bukan cadangan SmartSave.</string>
+    <string name="update_section">Pembaruan aplikasi</string>
+    <string name="update_auto_check">Cek pembaruan otomatis</string>
+    <string name="update_check_now">Cek Pembaruan Sekarang</string>
+    <string name="update_checking">Memeriksa pembaruan…</string>
+    <string name="update_up_to_date">Kamu sudah memakai versi terbaru.</string>
+    <string name="update_available">Pembaruan tersedia: v%1$s</string>
+    <string name="update_btn_install">Unduh &amp; Pasang</string>
+    <string name="update_downloading">Mengunduh… %1$d%%</string>
+    <string name="update_need_permission">Izinkan SmartSave memasang aplikasi di layar yang terbuka, lalu kembali ke sini.</string>
+    <string name="update_btn_continue">Lanjutkan Pemasangan</string>
+    <string name="update_error">Pembaruan gagal: %1$s</string>
+    <string name="update_dismiss">Nanti</string>
+</resources>
