@@ -20,12 +20,17 @@ object QrCodeGenerator {
         val hints = mapOf(EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.M)
         val bitMatrix = QRCodeWriter().encode(content, BarcodeFormat.QR_CODE, sizePx, sizePx, hints)
 
-        val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.RGB_565)
-        for (x in 0 until sizePx) {
-            for (y in 0 until sizePx) {
-                bitmap.setPixel(x, y, if (bitMatrix[x, y]) BLACK else WHITE)
+        // One bulk setPixels call instead of 640k setPixel calls: much faster and
+        // lighter on the CPU (battery) when the user taps "Show QR".
+        val pixels = IntArray(sizePx * sizePx)
+        for (y in 0 until sizePx) {
+            val row = y * sizePx
+            for (x in 0 until sizePx) {
+                pixels[row + x] = if (bitMatrix[x, y]) BLACK else WHITE
             }
         }
+        val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.RGB_565)
+        bitmap.setPixels(pixels, 0, sizePx, 0, 0, sizePx, sizePx)
         return bitmap
     }
 

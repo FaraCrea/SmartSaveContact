@@ -1,9 +1,13 @@
 package com.smartsave.contacts.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.SystemUpdate
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -31,23 +35,45 @@ fun UpdateBanner(
 ) {
     when (state) {
         is UpdateState.Available ->
-            SoftCard(containerColor = MaterialTheme.colorScheme.secondaryContainer) {
-                Text(
-                    stringResource(R.string.update_available, state.info.versionName),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                )
+            SoftCard(containerColor = MaterialTheme.colorScheme.tertiaryContainer) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    IconBadge(
+                        icon = Icons.Filled.SystemUpdate,
+                        containerColor = MaterialTheme.colorScheme.tertiary,
+                        contentColor = MaterialTheme.colorScheme.onTertiary,
+                        size = 40,
+                    )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            stringResource(R.string.update_title),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                        )
+                        Text(
+                            stringResource(R.string.update_available, state.info.versionName),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onTertiaryContainer,
+                        )
+                    }
+                }
                 if (state.info.notes.isNotBlank()) {
                     Text(
                         state.info.notes.take(300),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        color = MaterialTheme.colorScheme.onTertiaryContainer,
                     )
                 }
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(modifier = Modifier.weight(1f), onClick = { onInstall(state.info) }) {
-                        Text(stringResource(R.string.update_btn_install))
-                    }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    PrimaryButton(
+                        text = stringResource(R.string.update_btn_install),
+                        onClick = { onInstall(state.info) },
+                        icon = Icons.Filled.Download,
+                        modifier = Modifier.weight(1f),
+                    )
                     if (!showInline) {
                         TextButton(onClick = onDismiss) { Text(stringResource(R.string.update_dismiss)) }
                     }
@@ -55,26 +81,33 @@ fun UpdateBanner(
             }
 
         is UpdateState.Downloading ->
-            SoftCard(containerColor = MaterialTheme.colorScheme.secondaryContainer) {
-                Text(stringResource(R.string.update_downloading, state.percent), style = MaterialTheme.typography.titleMedium)
+            SoftCard(containerColor = MaterialTheme.colorScheme.tertiaryContainer) {
+                Text(
+                    stringResource(R.string.update_downloading, state.percent),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                )
                 LinearProgressIndicator(progress = { state.percent / 100f }, modifier = Modifier.fillMaxWidth())
             }
 
         is UpdateState.NeedsInstallPermission ->
-            SoftCard(containerColor = MaterialTheme.colorScheme.secondaryContainer) {
-                Text(stringResource(R.string.update_need_permission), style = MaterialTheme.typography.bodyMedium)
-                Button(modifier = Modifier.fillMaxWidth(), onClick = onRetryInstall) {
-                    Text(stringResource(R.string.update_btn_continue))
-                }
+            SoftCard(containerColor = MaterialTheme.colorScheme.tertiaryContainer) {
+                Text(
+                    stringResource(R.string.update_need_permission),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                )
+                PrimaryButton(text = stringResource(R.string.update_btn_continue), onClick = onRetryInstall)
             }
 
         is UpdateState.Error ->
             if (showInline) {
-                Text(stringResource(R.string.update_error, state.message), color = MaterialTheme.colorScheme.error)
+                InfoBanner(text = stringResource(R.string.update_error, state.message), tone = BannerTone.Error)
             }
 
         UpdateState.Checking -> if (showInline) BodyText(stringResource(R.string.update_checking))
-        UpdateState.UpToDate -> if (showInline) BodyText(stringResource(R.string.update_up_to_date))
+        UpdateState.UpToDate ->
+            if (showInline) InfoBanner(text = stringResource(R.string.update_up_to_date), tone = BannerTone.Success)
         UpdateState.Idle -> Unit
     }
 }

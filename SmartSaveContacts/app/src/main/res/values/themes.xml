@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.SmartSaveContacts" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Window colours match the Compose background so app start shows no white flash. -->
+    <style name="Theme.SmartSaveContacts" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/smart_window_background</item>
+        <item name="android:colorAccent">@color/smart_accent</item>
+    </style>
 </resources>

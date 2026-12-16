@@ -40,6 +40,8 @@ class SettingsViewModel
             ) : BackupNotice
 
             data object Invalid : BackupNotice
+
+            data object NothingToBackUp : BackupNotice
         }
 
         private val _backupNotice = MutableStateFlow<BackupNotice?>(null)
@@ -68,7 +70,15 @@ class SettingsViewModel
             _backupNotice.value = null
         }
 
-        suspend fun buildBackupJson(): String = BackupCodec.encode(repository.observeAll().first())
+        /** Returns null (and shows a notice) when there is nothing to back up yet. */
+        suspend fun buildBackupJson(): String? {
+            val all = repository.observeAll().first()
+            if (all.isEmpty()) {
+                _backupNotice.value = BackupNotice.NothingToBackUp
+                return null
+            }
+            return BackupCodec.encode(all)
+        }
 
         /** Merge-restore: numbers already in the list are kept as they are. */
         fun restoreFromJson(json: String) {

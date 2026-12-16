@@ -19,12 +19,19 @@ android {
 
     }
 
+    // Release signing is optional at configuration time: without the RELEASE_* properties
+    // (e.g. a fresh clone or CI) debug builds and unit tests must still work, instead of
+    // failing with "null cannot be cast to String" before any task runs.
+    val releaseStoreFile = project.findProperty("RELEASE_STORE_FILE") as String?
+    val hasReleaseSigning = releaseStoreFile != null && rootProject.file(releaseStoreFile).exists()
     signingConfigs {
-        create("release") {
-            storeFile = rootProject.file(project.findProperty("RELEASE_STORE_FILE") as String)
-            storePassword = project.findProperty("RELEASE_STORE_PASSWORD") as String
-            keyAlias = project.findProperty("RELEASE_KEY_ALIAS") as String
-            keyPassword = project.findProperty("RELEASE_KEY_PASSWORD") as String
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = rootProject.file(releaseStoreFile!!)
+                storePassword = project.findProperty("RELEASE_STORE_PASSWORD") as String?
+                keyAlias = project.findProperty("RELEASE_KEY_ALIAS") as String?
+                keyPassword = project.findProperty("RELEASE_KEY_PASSWORD") as String?
+            }
         }
     }
 
@@ -33,7 +40,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("release")
+            if (hasReleaseSigning) signingConfig = signingConfigs.getByName("release")
         }
     }
 

@@ -28,4 +28,6 @@ sealed class Screen(
     data object Stats : Screen("stats")
 
     data object Onboarding : Screen("onboarding")
+
+    data object History : Screen("history")
 }

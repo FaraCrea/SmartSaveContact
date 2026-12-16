@@ -71,7 +71,21 @@ class ReviewViewModel
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
         private val _selectedIds = MutableStateFlow<Set<String>>(emptySet())
-        val selectedIds: StateFlow<Set<String>> = _selectedIds.asStateFlow()
+
+        /**
+         * Only the selected rows that are still visible. A row hidden by a filter or
+         * already handled elsewhere can no longer be acted on by accident (before,
+         * "Save" also saved selected rows the user could not see any more).
+         */
+        val selectedIds: StateFlow<Set<String>> =
+            _selectedIds
+                .combine(pendingCandidates) { sel, visible -> if (sel.isEmpty()) sel else visible.mapTo(HashSet()) { it.id }.intersect(sel) }
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
+
+        private val _exportedPrompt = MutableStateFlow<Set<String>>(emptySet())
+
+        /** Ids just sent to the share sheet, waiting for the user to confirm they were exported. */
+        val exportedPrompt: StateFlow<Set<String>> = _exportedPrompt.asStateFlow()
 
         private val _saveSummary = MutableStateFlow<SaveSummary?>(null)
         val saveSummary: StateFlow<SaveSummary?> = _saveSummary.asStateFlow()
@@ -97,7 +111,8 @@ class ReviewViewModel
                         (
                             q.isEmpty() ||
                                 (c.suggestedName?.lowercase()?.contains(q) == true) ||
-                                (digitsQuery.isNotEmpty() && c.e164.contains(digitsQuery))
+                                c.rawText.lowercase().contains(q) ||
+                                matchesNumber(c.e164, digitsQuery)
                         )
                 }
             return when (f.sort) {
@@ -105,6 +120,21 @@ class ReviewViewModel
                 ReviewSort.CONFIDENCE -> filtered.sortedByDescending { it.confidence }
                 ReviewSort.TAG -> filtered.sortedBy { it.tag.ordinal }
             }
+        }
+
+        /**
+         * People type numbers the local way ("0812…") while they are stored as
+         * +62812…; a leading 0 (the trunk prefix) is therefore also tried without it.
+         */
+        private fun matchesNumber(
+            e164: String,
+            digits: String,
+        ): Boolean {
+            if (digits.isEmpty()) return false
+            val stored = e164.filter { it.isDigit() }
+            if (stored.contains(digits)) return true
+            val national = digits.trimStart('0')
+            return digits.startsWith("0") && national.length >= 3 && stored.contains(national)
         }
 
         fun toggleSelected(id: String) {
@@ -121,11 +151,24 @@ class ReviewViewModel
             _selectedIds.value = pendingCandidates.value.map { it.id }.toSet()
         }
 
+        /** One button for "select all" and "clear": clears when everything visible is selected. */
+        fun toggleSelectAll() {
+            val visible = pendingCandidates.value.map { it.id }.toSet()
+            _selectedIds.value = if (visible.isNotEmpty() && selectedIds.value.containsAll(visible)) emptySet() else visible
+        }
+
+        fun clearFilters() {
+            _filter.value = ReviewFilter(sort = _filter.value.sort)
+        }
+
         fun clearSelection() {
             _selectedIds.value = emptySet()
         }
 
-        private fun selectedCandidates(): List<ContactCandidate> = allPending.value.filter { it.id in _selectedIds.value }
+        private fun selectedCandidates(): List<ContactCandidate> {
+            val sel = _selectedIds.value
+            return pendingCandidates.value.filter { it.id in sel }
+        }
 
         private suspend fun activeLabel(): String? =
             if (userPreferences.isContactLabelEnabled()) userPreferences.getContactLabel() else null
@@ -168,7 +211,7 @@ class ReviewViewModel
         }
 
         fun dismissSelected() {
-            val ids = _selectedIds.value
+            val ids = selectedCandidates().map { it.id }.toSet()
             if (ids.isEmpty()) return
             viewModelScope.launch {
                 repository.updateStatuses(ids, CandidateStatus.DISMISSED)
@@ -185,6 +228,15 @@ class ReviewViewModel
                 repository.updateStatuses(ids, CandidateStatus.DISMISSED)
                 _undoDismissIds.value = ids
                 _selectedIds.value = _selectedIds.value - ids
+            }
+        }
+
+        /** Dismisses one number (from its edit dialog), with the same undo as a bulk dismiss. */
+        fun dismissOne(id: String) {
+            viewModelScope.launch {
+                repository.updateStatus(id, CandidateStatus.DISMISSED)
+                _undoDismissIds.value = setOf(id)
+                _selectedIds.value = _selectedIds.value - id
             }
         }
 
@@ -215,10 +267,28 @@ class ReviewViewModel
 
         suspend fun getExportFileBaseName(): String = userPreferences.getExportFileBaseName()
 
+        /** Ids of the rows about to be exported, read before the share sheet opens. */
+        fun selectedForExport(): Set<String> = selectedCandidates().map { it.id }.toSet()
+
+        /**
+         * The share sheet cannot tell us whether the file was really sent or saved,
+         * so the rows stay pending and the user confirms with one tap on the snackbar.
+         * (Before, cancelling the share sheet still hid the numbers as "exported".)
+         */
+        fun offerMarkExported(ids: Set<String>) {
+            _exportedPrompt.value = ids
+        }
+
+        fun consumeExportedPrompt() {
+            _exportedPrompt.value = emptySet()
+        }
+
         fun markExported(ids: Set<String>) {
+            _exportedPrompt.value = emptySet()
+            if (ids.isEmpty()) return
             viewModelScope.launch {
                 repository.updateStatuses(ids, CandidateStatus.EXPORTED)
-                _selectedIds.value = emptySet()
+                _selectedIds.value = _selectedIds.value - ids
             }
         }
 

@@ -28,7 +28,11 @@ object DatabaseModule {
     ): AppDatabase =
         Room
             .databaseBuilder(context, AppDatabase::class.java, "smartsave.db")
-            .fallbackToDestructiveMigration()
+            // Only the old pre-release schemas (v1, v2) may be wiped. A future version
+            // bump without a real Migration now fails loudly in testing instead of
+            // silently deleting every captured number on users' phones.
+            .fallbackToDestructiveMigrationFrom(1, 2)
+            .fallbackToDestructiveMigrationOnDowngrade()
             .build()
 
     @Provides

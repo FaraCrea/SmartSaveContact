@@ -19,15 +19,12 @@ class StatsViewModel
     constructor(
         repository: ContactCandidateRepository,
     ) : ViewModel() {
-        val stats: StateFlow<CaptureStats> =
+        /** Null until the first database read, so the screen never flashes "no data". */
+        val stats: StateFlow<CaptureStats?> =
             repository
                 .observeAll()
-                .map { CaptureStats.from(it, todayStartMillis()) }
-                .stateIn(
-                    viewModelScope,
-                    SharingStarted.WhileSubscribed(5000),
-                    CaptureStats.from(emptyList(), todayStartMillis()),
-                )
+                .map<_, CaptureStats?> { CaptureStats.from(it, todayStartMillis()) }
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
         private fun todayStartMillis(): Long =
             LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()

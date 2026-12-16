@@ -1,16 +1,26 @@
 package com.smartsave.contacts.ui.home
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.CallMade
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.BarChart
@@ -18,202 +28,308 @@ import androidx.compose.material.icons.filled.ContactPage
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.DocumentScanner
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Inbox
+import androidx.compose.material.icons.automirrored.filled.FactCheck
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.smartsave.contacts.R
 import com.smartsave.contacts.navigation.Screen
-import com.smartsave.contacts.ui.components.IconBadge
+import com.smartsave.contacts.ui.components.ActionRow
+import com.smartsave.contacts.ui.components.Chip
+import com.smartsave.contacts.ui.components.FeatureTile
 import com.smartsave.contacts.ui.components.SectionLabel
 import com.smartsave.contacts.ui.components.SoftCard
 import com.smartsave.contacts.ui.components.UpdateBanner
+import com.smartsave.contacts.ui.components.pressScale
+import com.smartsave.contacts.ui.theme.SmartTheme
+import java.util.Calendar
 
 @Composable
 fun HomeScreen(
     onNavigate: (String) -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
-    val pending by viewModel.pendingCount.collectAsState()
+    val summary by viewModel.summary.collectAsState()
     val updateState by viewModel.updateState.collectAsState()
 
     Column(
         modifier =
             Modifier
                 .fillMaxSize()
-                .statusBarsPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+                .navigationBarsPadding()
+                .padding(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Column(modifier = Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
-            Text(
-                stringResource(R.string.home_tagline),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-
-        UpdateBanner(
-            state = updateState,
-            onInstall = viewModel::installUpdate,
-            onRetryInstall = viewModel::retryInstall,
-            onDismiss = viewModel::dismissUpdate,
+        HomeHero(
+            summary = summary,
+            onReview = { onNavigate(Screen.Review.route) },
+            onSettings = { onNavigate(Screen.Settings.route) },
         )
 
-        // Flavor-specific: real card in full/accessibilityOnly, nothing in commercial.
-        LiveScanHomeCard(onNavigate)
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            UpdateBanner(
+                state = updateState,
+                onInstall = viewModel::installUpdate,
+                onRetryInstall = viewModel::retryInstall,
+                onDismiss = viewModel::dismissUpdate,
+            )
 
-        PendingCard(pending = pending, onReview = { onNavigate(Screen.Review.route) })
+            // Flavor-specific: real card in full/accessibilityOnly, nothing in commercial.
+            LiveScanHomeCard(onNavigate)
 
-        SectionLabel(stringResource(R.string.home_section_capture))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            CaptureTile(
-                icon = Icons.Filled.ContentPaste,
-                label = stringResource(R.string.home_tile_paste),
-                modifier = Modifier.weight(1f),
-                onClick = { onNavigate(Screen.PasteText.route) },
-            )
-            CaptureTile(
-                icon = Icons.Filled.DocumentScanner,
-                label = stringResource(R.string.home_tile_ocr),
-                modifier = Modifier.weight(1f),
-                onClick = { onNavigate(Screen.Ocr.route) },
-            )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            CaptureTile(
-                icon = Icons.AutoMirrored.Filled.CallMade,
-                label = stringResource(R.string.home_tile_calllog),
-                modifier = Modifier.weight(1f),
-                onClick = { onNavigate(Screen.CallLog.route) },
-            )
-            CaptureTile(
-                icon = Icons.Filled.NotificationsActive,
-                label = stringResource(R.string.home_tile_notification),
-                modifier = Modifier.weight(1f),
-                onClick = { onNavigate(Screen.NotificationCapture.route) },
-            )
-        }
-
-        SectionLabel(stringResource(R.string.home_section_more))
-        SoftCard(contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 4.dp)) {
-            MenuRow(
-                icon = Icons.Filled.ContactPage,
-                title = stringResource(R.string.home_row_sharecard),
-                subtitle = stringResource(R.string.home_row_sharecard_desc),
-                onClick = { onNavigate(Screen.ShareCard.route) },
-            )
-            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-            MenuRow(
-                icon = Icons.Filled.BarChart,
-                title = stringResource(R.string.home_row_stats),
-                subtitle = stringResource(R.string.home_row_stats_desc),
-                onClick = { onNavigate(Screen.Stats.route) },
-            )
-            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-            MenuRow(
-                icon = Icons.Filled.Edit,
-                title = stringResource(R.string.home_row_naming),
-                subtitle = stringResource(R.string.home_row_naming_desc),
-                onClick = { onNavigate(Screen.NamingSettings.route) },
-            )
-            SheetsMenuEntry(onNavigate)
-            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
-            MenuRow(
-                icon = Icons.Filled.Settings,
-                title = stringResource(R.string.home_row_settings),
-                subtitle = stringResource(R.string.home_row_settings_desc),
-                onClick = { onNavigate(Screen.Settings.route) },
-            )
-        }
-    }
-}
-
-@Composable
-private fun PendingCard(
-    pending: Int,
-    onReview: () -> Unit,
-) {
-    val hasPending = pending > 0
-    SoftCard(
-        containerColor =
-            if (hasPending) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceContainerLowest,
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            IconBadge(
-                icon = Icons.Filled.Inbox,
-                containerColor =
-                    if (hasPending) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.surfaceVariant,
-                contentColor =
-                    if (hasPending) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    if (hasPending) {
-                        stringResource(R.string.home_pending_title, pending)
-                    } else {
-                        stringResource(R.string.home_pending_empty_title)
-                    },
-                    style = MaterialTheme.typography.titleMedium,
-                    color = if (hasPending) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onSurface,
+            SectionLabel(stringResource(R.string.home_section_capture))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                FeatureTile(
+                    icon = Icons.Filled.ContentPaste,
+                    title = stringResource(R.string.home_tile_paste),
+                    subtitle = stringResource(R.string.home_tile_paste_desc),
+                    modifier = Modifier.weight(1f),
+                    onClick = { onNavigate(Screen.PasteText.route) },
                 )
-                if (!hasPending) {
-                    Text(
-                        stringResource(R.string.home_pending_empty_desc),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                FeatureTile(
+                    icon = Icons.Filled.DocumentScanner,
+                    title = stringResource(R.string.home_tile_ocr),
+                    subtitle = stringResource(R.string.home_tile_ocr_desc),
+                    modifier = Modifier.weight(1f),
+                    onClick = { onNavigate(Screen.Ocr.route) },
+                    accent = SmartTheme.brand.info,
+                    accentContainer = SmartTheme.brand.infoContainer,
+                )
             }
-        }
-        if (hasPending) {
-            Button(onClick = onReview, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.home_action_review))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                FeatureTile(
+                    icon = Icons.AutoMirrored.Filled.CallMade,
+                    title = stringResource(R.string.home_tile_calllog),
+                    subtitle = stringResource(R.string.home_tile_calllog_desc),
+                    modifier = Modifier.weight(1f),
+                    onClick = { onNavigate(Screen.CallLog.route) },
+                    accent = SmartTheme.brand.warning,
+                    accentContainer = SmartTheme.brand.warningContainer,
+                )
+                FeatureTile(
+                    icon = Icons.Filled.NotificationsActive,
+                    title = stringResource(R.string.home_tile_notification),
+                    subtitle = stringResource(R.string.home_tile_notification_desc),
+                    modifier = Modifier.weight(1f),
+                    onClick = { onNavigate(Screen.NotificationCapture.route) },
+                    accent = SmartTheme.brand.success,
+                    accentContainer = SmartTheme.brand.successContainer,
+                )
+            }
+
+            SectionLabel(stringResource(R.string.home_section_manage))
+            SoftCard(contentPadding = PaddingValues(vertical = 4.dp)) {
+                MenuRow(
+                    icon = Icons.AutoMirrored.Filled.FactCheck,
+                    title = stringResource(R.string.home_row_review),
+                    subtitle = stringResource(R.string.home_row_review_desc),
+                    badge = if (summary.pending > 0) stringResource(R.string.home_badge_new, summary.pending) else null,
+                    onClick = { onNavigate(Screen.Review.route) },
+                )
+                RowDivider()
+                MenuRow(
+                    icon = Icons.Filled.History,
+                    title = stringResource(R.string.home_row_history),
+                    subtitle = stringResource(R.string.home_row_history_desc),
+                    onClick = { onNavigate(Screen.History.route) },
+                )
+                RowDivider()
+                MenuRow(
+                    icon = Icons.Filled.BarChart,
+                    title = stringResource(R.string.home_row_stats),
+                    subtitle = stringResource(R.string.home_row_stats_desc),
+                    onClick = { onNavigate(Screen.Stats.route) },
+                )
+                RowDivider()
+                MenuRow(
+                    icon = Icons.Filled.ContactPage,
+                    title = stringResource(R.string.home_row_sharecard),
+                    subtitle = stringResource(R.string.home_row_sharecard_desc),
+                    onClick = { onNavigate(Screen.ShareCard.route) },
+                )
+            }
+
+            SectionLabel(stringResource(R.string.home_section_setup))
+            SoftCard(contentPadding = PaddingValues(vertical = 4.dp)) {
+                MenuRow(
+                    icon = Icons.Filled.Edit,
+                    title = stringResource(R.string.home_row_naming),
+                    subtitle = stringResource(R.string.home_row_naming_desc),
+                    onClick = { onNavigate(Screen.NamingSettings.route) },
+                )
+                // Flavor-specific: emits its own divider + row in "full", nothing elsewhere.
+                SheetsMenuEntry(onNavigate)
+                RowDivider()
+                MenuRow(
+                    icon = Icons.Filled.Settings,
+                    title = stringResource(R.string.home_row_settings),
+                    subtitle = stringResource(R.string.home_row_settings_desc),
+                    onClick = { onNavigate(Screen.Settings.route) },
+                )
             }
         }
     }
 }
 
 @Composable
-private fun CaptureTile(
-    icon: ImageVector,
+private fun RowDivider() {
+    HorizontalDivider(
+        modifier = Modifier.padding(start = 70.dp, end = 16.dp),
+        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+    )
+}
+
+@Composable
+private fun greeting(): String {
+    // Read once per composition; the greeting does not need to tick.
+    val hour = remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }
+    return stringResource(
+        when (hour) {
+            in 4..10 -> R.string.home_greeting_morning
+            in 11..14 -> R.string.home_greeting_afternoon
+            in 15..18 -> R.string.home_greeting_evening
+            else -> R.string.home_greeting_night
+        },
+    )
+}
+
+/** The dashboard header: greeting, the pending number front and centre, and today's figures. */
+@Composable
+private fun HomeHero(
+    summary: HomeSummary,
+    onReview: () -> Unit,
+    onSettings: () -> Unit,
+) {
+    val brand = SmartTheme.brand
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
+                .background(brand.heroBrush)
+                .statusBarsPadding()
+                .padding(start = 20.dp, end = 12.dp, top = 8.dp, bottom = 22.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(greeting(), style = MaterialTheme.typography.bodyMedium, color = brand.onHeroMuted)
+                Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall, color = brand.onHero)
+            }
+            IconButton(
+                onClick = onSettings,
+                colors =
+                    IconButtonDefaults.iconButtonColors(
+                        containerColor = Color.White.copy(alpha = 0.14f),
+                        contentColor = brand.onHero,
+                    ),
+            ) {
+                Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.home_settings_cd))
+            }
+        }
+
+        Column(modifier = Modifier.padding(end = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            if (summary.pending > 0) {
+                Text(summary.pending.toString(), style = MaterialTheme.typography.displaySmall, color = brand.gold)
+                Text(
+                    stringResource(R.string.home_hero_pending_label),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = brand.onHero,
+                )
+            } else {
+                Text(stringResource(R.string.home_hero_empty_title), style = MaterialTheme.typography.titleLarge, color = brand.onHero)
+                Text(
+                    stringResource(R.string.home_hero_empty_desc),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = brand.onHeroMuted,
+                )
+            }
+        }
+
+        if (summary.pending > 0) {
+            GoldButton(text = stringResource(R.string.home_hero_cta), onClick = onReview)
+        }
+
+        Row(
+            modifier =
+                Modifier
+                    .padding(end = 8.dp)
+                    .fillMaxWidth()
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(Color.White.copy(alpha = 0.10f))
+                    .padding(vertical = 10.dp),
+        ) {
+            HeroMetric(summary.today.toString(), stringResource(R.string.home_metric_today), Modifier.weight(1f))
+            HeroMetric(summary.saved.toString(), stringResource(R.string.home_metric_saved), Modifier.weight(1f))
+            HeroMetric(summary.total.toString(), stringResource(R.string.home_metric_total), Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun HeroMetric(
+    value: String,
     label: String,
     modifier: Modifier = Modifier,
+) {
+    val brand = SmartTheme.brand
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(value, style = MaterialTheme.typography.titleLarge, color = brand.onHero, maxLines = 1)
+        Text(label, style = MaterialTheme.typography.bodySmall, color = brand.onHeroMuted, maxLines = 1)
+    }
+}
+
+@Composable
+private fun GoldButton(
+    text: String,
     onClick: () -> Unit,
 ) {
-    Card(
-        onClick = onClick,
-        modifier = modifier,
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+    val interaction = remember { MutableInteractionSource() }
+    Row(
+        modifier =
+            Modifier
+                .padding(end = 8.dp)
+                .fillMaxWidth()
+                .heightIn(min = 52.dp)
+                .pressScale(interaction)
+                .clip(MaterialTheme.shapes.medium)
+                .background(SmartTheme.brand.goldBrush)
+                .clickable(
+                    interactionSource = interaction,
+                    indication = androidx.compose.material3.ripple(),
+                    role = Role.Button,
+                    onClick = onClick,
+                ).padding(horizontal = 18.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
     ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 18.dp, horizontal = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            IconBadge(icon = icon)
-            Text(label, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
-        }
+        Text(text, style = MaterialTheme.typography.titleSmall, color = Color(0xFF2B1A00))
+        Spacer(Modifier.size(8.dp))
+        Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = Color(0xFF2B1A00), modifier = Modifier.size(18.dp))
     }
 }
 
@@ -223,28 +339,39 @@ fun MenuRow(
     icon: ImageVector,
     title: String,
     subtitle: String? = null,
+    badge: String? = null,
     onClick: () -> Unit,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        IconBadge(icon = icon, size = 40)
-        Column(modifier = Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            if (subtitle != null) {
-                Text(
-                    subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        Icon(
-            Icons.AutoMirrored.Filled.KeyboardArrowRight,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+    ActionRow(
+        icon = icon,
+        title = title,
+        subtitle = subtitle,
+        onClick = onClick,
+        trailing =
+            if (badge != null) {
+                {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Chip(
+                            badge,
+                            container = MaterialTheme.colorScheme.tertiaryContainer,
+                            content = MaterialTheme.colorScheme.onTertiaryContainer,
+                        )
+                        Box(Modifier.size(4.dp))
+                        Icon(
+                            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            } else {
+                {
+                    Icon(
+                        Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            },
+    )
 }

@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -14,6 +15,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -42,7 +45,9 @@ import com.smartsave.contacts.R
 import com.smartsave.contacts.navigation.Screen
 import com.smartsave.contacts.ui.accessibility.isLiveScanServiceEnabled
 import com.smartsave.contacts.ui.components.IconBadge
+import com.smartsave.contacts.ui.components.PrimaryButton
 import com.smartsave.contacts.ui.components.SoftCard
+import com.smartsave.contacts.ui.components.StatusPill
 
 /**
  * The flagship feature, front and center on the home screen: one switch.
@@ -99,25 +104,24 @@ fun LiveScanHomeCard(
             else -> R.string.livescan_state_paused
         }
 
-    SoftCard(containerColor = MaterialTheme.colorScheme.primaryContainer) {
+    val badgeText =
+        when {
+            !serviceGranted -> R.string.livescan_badge_off
+            scanEnabled -> R.string.livescan_badge_on
+            else -> R.string.livescan_badge_paused
+        }
+
+    SoftCard {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             IconBadge(
                 icon = Icons.Filled.Visibility,
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
+                containerColor = if (running) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = if (running) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                 size = 48,
             )
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    stringResource(R.string.livescan_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                )
-                Text(
-                    stringResource(stateText),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                )
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(R.string.livescan_title), style = MaterialTheme.typography.titleMedium)
+                StatusPill(text = stringResource(badgeText), active = running)
             }
             Switch(
                 checked = running,
@@ -130,28 +134,40 @@ fun LiveScanHomeCard(
                 },
             )
         }
+        Text(
+            stringResource(stateText),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
 
         if (!serviceGranted) {
-            Button(onClick = { showDisclosure = true }, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.livescan_btn_enable))
-            }
+            PrimaryButton(
+                text = stringResource(R.string.livescan_btn_enable),
+                onClick = { showDisclosure = true },
+                icon = Icons.Filled.PowerSettingsNew,
+            )
         } else {
-            Button(
+            PrimaryButton(
+                text = stringResource(R.string.livescan_btn_open_whatsapp),
+                icon = Icons.AutoMirrored.Filled.OpenInNew,
                 onClick = {
                     val pm = context.packageManager
                     val launch =
                         pm.getLaunchIntentForPackage("com.whatsapp") ?: pm.getLaunchIntentForPackage("com.whatsapp.w4b")
-                    launch?.let { context.startActivity(it) }
+                    if (launch != null) {
+                        context.startActivity(launch)
+                    } else {
+                        Toast.makeText(context, R.string.livescan_whatsapp_missing, Toast.LENGTH_SHORT).show()
+                    }
                 },
                 enabled = running,
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text(stringResource(R.string.livescan_btn_open_whatsapp)) }
+            )
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 TextButton(onClick = { onNavigate(Screen.AccessibilityCapture.route) }) {
                     Text(stringResource(R.string.livescan_btn_details))
                 }
                 TextButton(onClick = { openAccessibilitySettings() }) {
-                    Text(stringResource(R.string.livescan_btn_system_settings))
+                    Text(stringResource(R.string.livescan_btn_system_settings), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }

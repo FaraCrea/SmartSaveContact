@@ -15,6 +15,9 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -68,7 +71,19 @@ class SheetsSyncViewModel
             viewModelScope.launch { userPreferences.setSheetsSpreadsheetId(id) }
         }
 
+        /** Number of PENDING candidates, so the screen can say what a sync will send. */
+        val pendingCount: StateFlow<Int> =
+            repository
+                .observeByStatus(CandidateStatus.PENDING)
+                .map { it.size }
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+
         fun syncPendingCandidates() {
+            // Check the ID first: no point asking for Google consent without one.
+            if (normalizedSheetId().isBlank()) {
+                _uiState.value = SheetsSyncUiState.Error(context.getString(R.string.sheets_error_spreadsheet_id_required))
+                return
+            }
             viewModelScope.launch {
                 _uiState.value = SheetsSyncUiState.Authorizing
                 when (val authResult = authManager.requestAuthorization()) {
@@ -96,7 +111,7 @@ class SheetsSyncViewModel
 
         private suspend fun pushAll(accessToken: String) {
             _uiState.value = SheetsSyncUiState.Syncing
-            val sheetId = _spreadsheetId.value
+            val sheetId = normalizedSheetId()
             if (sheetId.isBlank()) {
                 _uiState.value = SheetsSyncUiState.Error(context.getString(R.string.sheets_error_spreadsheet_id_required))
                 return
@@ -127,6 +142,16 @@ class SheetsSyncViewModel
                 }
             }
             _uiState.value = SheetsSyncUiState.Done(synced, failed)
+        }
+
+        /**
+         * Accepts either the bare ID or a full link such as
+         * https://docs.google.com/spreadsheets/d/<id>/edit, which is what most users copy.
+         */
+        private fun normalizedSheetId(): String {
+            val raw = _spreadsheetId.value.trim()
+            val match = Regex("/spreadsheets/d/([a-zA-Z0-9-_]+)").find(raw)
+            return match?.groupValues?.get(1) ?: raw
         }
 
         fun resetState() {

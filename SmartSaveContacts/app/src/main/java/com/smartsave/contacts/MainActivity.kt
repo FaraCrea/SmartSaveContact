@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -36,7 +37,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // Every screen starts with the dark emerald header, so the status bar icons
+        // are always light; the navigation bar follows the system theme.
+        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         val openReview = intent?.getBooleanExtra(EXTRA_OPEN_REVIEW, false) ?: false
         setContent {
             val onboardingDone by userPreferences.onboardingDone.collectAsState(initial = null)
@@ -56,12 +59,10 @@ class MainActivity : ComponentActivity() {
                         // Wait for the saved flag so the wrong first screen never flashes.
                         onboardingDone?.let { done ->
                             AppNavHost(
-                                startDestination =
-                                    when {
-                                        openReview -> Screen.Review.route
-                                        !done -> Screen.Onboarding.route
-                                        else -> Screen.Home.route
-                                    },
+                                // Review opened from a share used to be the start screen, so
+                                // Back left the app. Home is now underneath it.
+                                startDestination = if (!done && !openReview) Screen.Onboarding.route else Screen.Home.route,
+                                openReviewOnStart = openReview,
                                 onOnboardingFinished = { lifecycleScope.launch { userPreferences.setOnboardingDone(true) } },
                             )
                         }

@@ -11,6 +11,7 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.core.app.NotificationCompat
 import com.smartsave.contacts.MainActivity
+import com.smartsave.contacts.BuildConfig
 import com.smartsave.contacts.R
 import com.smartsave.contacts.data.prefs.UserPreferences
 import com.smartsave.contacts.domain.model.CaptureSource
@@ -109,9 +110,10 @@ class WhatsAppAccessibilityService : AccessibilityService() {
 
         val found =
             extractAndStage(combined, CaptureSource.ACCESSIBILITY, CandidateSourceHint.ACCESSIBILITY_SCREEN) {
-                Log.d(TAG, it)
+                // Debug lines can contain numbers read from WhatsApp: keep them out of release logs.
+                if (BuildConfig.DEBUG) Log.d(TAG, it)
             }
-        Log.d(TAG, "processActiveScreen: nodesRead=${texts.size} newCandidates=${found.size}")
+        if (BuildConfig.DEBUG) Log.d(TAG, "processActiveScreen: nodesRead=${texts.size} newCandidates=${found.size}")
         if (found.isNotEmpty()) {
             sessionCapturedCount += found.size
             showOngoingNotification()

@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.smartsave.contacts.data.prefs.UserPreferences
 import com.smartsave.contacts.domain.naming.NameSuffixStyle
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -32,6 +34,10 @@ class NamingSettingsViewModel
         private val _uiState = MutableStateFlow(NamingSettingsUiState())
         val uiState: StateFlow<NamingSettingsUiState> = _uiState.asStateFlow()
 
+        /** False until stored values are loaded, so an early edit can't overwrite them with defaults. */
+        private var loaded = false
+        private var saveJob: Job? = null
+
         init {
             viewModelScope.launch {
                 val rules = userPreferences.getAutoSaveRules()
@@ -45,45 +51,82 @@ class NamingSettingsViewModel
                         autoSaveEnabled = rules.enabled,
                         autoSaveMinConfidence = rules.minConfidence,
                         autoSaveDailyLimit = rules.dailyLimit,
+                        saved = true,
                     )
+                loaded = true
             }
         }
 
-        private fun update(transform: (NamingSettingsUiState) -> NamingSettingsUiState) {
+        /**
+         * Every change is stored automatically (text after a short pause), so a user who
+         * presses Back without tapping "Save" no longer loses their settings.
+         */
+        private fun update(
+            delayMs: Long = 0,
+            transform: (NamingSettingsUiState) -> NamingSettingsUiState,
+        ) {
             _uiState.value = transform(_uiState.value).copy(saved = false)
+            scheduleSave(delayMs)
         }
 
-        fun updatePrefix(prefix: String) = update { it.copy(prefix = prefix) }
+        private fun scheduleSave(delayMs: Long) {
+            if (!loaded) return
+            saveJob?.cancel()
+            saveJob =
+                viewModelScope.launch {
+                    if (delayMs > 0) delay(delayMs)
+                    persist()
+                }
+        }
+
+        fun updatePrefix(prefix: String) = update(TYPING_DELAY_MS) { it.copy(prefix = prefix) }
 
         fun updateSuffixStyle(style: NameSuffixStyle) = update { it.copy(suffixStyle = style) }
 
-        fun updateExportFileBaseName(name: String) = update { it.copy(exportFileBaseName = name) }
+        fun updateExportFileBaseName(name: String) = update(TYPING_DELAY_MS) { it.copy(exportFileBaseName = name) }
 
         fun updateLabelEnabled(enabled: Boolean) = update { it.copy(labelEnabled = enabled) }
 
-        fun updateLabel(label: String) = update { it.copy(label = label) }
+        fun updateLabel(label: String) = update(TYPING_DELAY_MS) { it.copy(label = label) }
 
         fun updateAutoSaveEnabled(enabled: Boolean) = update { it.copy(autoSaveEnabled = enabled) }
 
-        fun updateAutoSaveMinConfidence(value: Int) = update { it.copy(autoSaveMinConfidence = value) }
+        // Sliders update the screen while dragging and are stored once the finger lifts
+        // (see [commitSliders]) instead of writing to disk dozens of times per drag.
+        fun updateAutoSaveMinConfidence(value: Int) {
+            _uiState.value = _uiState.value.copy(autoSaveMinConfidence = value, saved = false)
+        }
 
-        fun updateAutoSaveDailyLimit(value: Int) = update { it.copy(autoSaveDailyLimit = value) }
+        fun updateAutoSaveDailyLimit(value: Int) {
+            _uiState.value = _uiState.value.copy(autoSaveDailyLimit = value, saved = false)
+        }
+
+        fun commitSliders() = scheduleSave(0)
 
         fun save() {
+            if (!loaded) return
+            saveJob?.cancel()
+            saveJob = viewModelScope.launch { persist() }
+        }
+
+        private suspend fun persist() {
             val state = _uiState.value
-            viewModelScope.launch {
-                userPreferences.setNamePrefix(state.prefix)
-                userPreferences.setNameSuffixStyle(state.suffixStyle)
-                userPreferences.setExportFileBaseName(state.exportFileBaseName.ifBlank { "smartsave_contacts" })
-                userPreferences.setContactLabel(state.labelEnabled, state.label.trim())
-                userPreferences.setAutoSaveRules(
-                    UserPreferences.AutoSaveRules(
-                        enabled = state.autoSaveEnabled,
-                        minConfidence = state.autoSaveMinConfidence,
-                        dailyLimit = state.autoSaveDailyLimit,
-                    ),
-                )
-                _uiState.value = state.copy(saved = true)
-            }
+            userPreferences.setNamePrefix(state.prefix)
+            userPreferences.setNameSuffixStyle(state.suffixStyle)
+            userPreferences.setExportFileBaseName(state.exportFileBaseName.trim().ifBlank { "smartsave_contacts" })
+            userPreferences.setContactLabel(state.labelEnabled, state.label.trim())
+            userPreferences.setAutoSaveRules(
+                UserPreferences.AutoSaveRules(
+                    enabled = state.autoSaveEnabled,
+                    minConfidence = state.autoSaveMinConfidence,
+                    dailyLimit = state.autoSaveDailyLimit,
+                ),
+            )
+            // Only mark as saved if nothing changed while we were writing.
+            if (_uiState.value == state) _uiState.value = state.copy(saved = true)
+        }
+
+        private companion object {
+            const val TYPING_DELAY_MS = 500L
         }
     }

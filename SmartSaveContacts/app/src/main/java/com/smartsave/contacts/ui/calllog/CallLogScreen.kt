@@ -1,13 +1,19 @@
 package com.smartsave.contacts.ui.calllog
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.CallMade
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -16,13 +22,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.material3.Text
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.smartsave.contacts.R
-import com.smartsave.contacts.ui.calllog.CallLogUiState as UiState
-import com.smartsave.contacts.ui.components.BodyText
+import com.smartsave.contacts.ui.common.CaptureResult
+import com.smartsave.contacts.ui.common.CaptureResultBanner
+import com.smartsave.contacts.ui.components.HeroCard
+import com.smartsave.contacts.ui.components.InfoBanner
+import com.smartsave.contacts.ui.components.PrimaryButton
 import com.smartsave.contacts.ui.components.SmartScreen
+import com.smartsave.contacts.ui.theme.SmartTheme
 
 @Composable
 fun CallLogScreen(
@@ -35,25 +44,31 @@ fun CallLogScreen(
 
     val permissionLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            if (granted) viewModel.scanNow()
+            if (granted) viewModel.scanNow() else viewModel.permissionDenied()
         }
 
     LaunchedEffect(state) {
-        if (state is UiState.Done) {
+        if (state is CaptureResult.Found) {
             onExtracted()
             viewModel.resetState()
         }
     }
 
-    SmartScreen(title = stringResource(R.string.calllog_title), onBack = onBack) {
-        BodyText(stringResource(R.string.calllog_subtitle))
-
-        if (state is UiState.Scanning) {
-            CircularProgressIndicator(modifier = Modifier.size(28.dp))
+    SmartScreen(
+        title = stringResource(R.string.calllog_title),
+        subtitle = stringResource(R.string.calllog_header_subtitle),
+        onBack = onBack,
+    ) {
+        HeroCard {
+            Icon(Icons.AutoMirrored.Filled.CallMade, contentDescription = null, tint = SmartTheme.brand.gold, modifier = Modifier.size(36.dp))
+            Text(stringResource(R.string.calllog_title), style = MaterialTheme.typography.titleLarge, color = SmartTheme.brand.onHero)
+            Text(stringResource(R.string.calllog_hero_desc), style = MaterialTheme.typography.bodyMedium, color = SmartTheme.brand.onHeroMuted)
         }
 
-        Button(
-            modifier = Modifier.fillMaxWidth(),
+        PrimaryButton(
+            text = if (state == CaptureResult.Working) stringResource(R.string.calllog_scanning) else stringResource(R.string.calllog_btn_scan),
+            icon = Icons.Filled.Search,
+            loading = state == CaptureResult.Working,
             onClick = {
                 val hasPermission =
                     ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALL_LOG) ==
@@ -64,8 +79,22 @@ fun CallLogScreen(
                     permissionLauncher.launch(Manifest.permission.READ_CALL_LOG)
                 }
             },
-        ) {
-            Text(stringResource(R.string.calllog_btn_scan))
-        }
+        )
+
+        CaptureResultBanner(
+            result = state,
+            noneFoundText = stringResource(R.string.calllog_none_found),
+            onOpenReview = onExtracted,
+            deniedText = stringResource(R.string.calllog_denied),
+            onOpenSettings = {
+                runCatching {
+                    context.startActivity(
+                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")),
+                    )
+                }
+            },
+        )
+
+        InfoBanner(text = stringResource(R.string.capture_privacy))
     }
 }
