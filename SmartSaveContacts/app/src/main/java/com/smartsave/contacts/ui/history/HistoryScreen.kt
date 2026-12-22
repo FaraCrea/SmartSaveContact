@@ -52,6 +52,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.smartsave.contacts.numberengine.PhoneDisplay
 import com.smartsave.contacts.R
 import com.smartsave.contacts.domain.model.CandidateStatus
 import com.smartsave.contacts.domain.model.ContactCandidate
@@ -176,7 +177,7 @@ fun HistoryScreen(
             title = { Text(stringResource(R.string.history_delete_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(c.suggestedName ?: c.e164, style = MaterialTheme.typography.titleSmall)
+                    Text(c.suggestedName ?: PhoneDisplay.pretty(c.e164), style = MaterialTheme.typography.titleSmall)
                     Text(stringResource(R.string.history_delete_text))
                 }
             },
@@ -211,7 +212,7 @@ private fun HistoryRow(
 ) {
     val brand = SmartTheme.brand
     var menu by remember { mutableStateOf(false) }
-    val title = candidate.suggestedName ?: candidate.e164
+    val title = candidate.suggestedName ?: PhoneDisplay.pretty(candidate.e164)
     val (container, content) =
         when (candidate.status) {
             CandidateStatus.SAVED -> brand.successContainer to brand.success
@@ -235,7 +236,7 @@ private fun HistoryRow(
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (candidate.suggestedName != null) {
-                    Text(candidate.e164, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(PhoneDisplay.pretty(candidate.e164), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Chip(statusLabel(candidate.status), container = container, content = content)

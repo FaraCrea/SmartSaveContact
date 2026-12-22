@@ -16,6 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.AlertDialog
@@ -77,7 +78,13 @@ fun LiveScanHomeCard(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    fun openAccessibilitySettings() = context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+    fun openAccessibilitySettings() {
+        try {
+            context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        } catch (_: android.content.ActivityNotFoundException) {
+            context.startActivity(Intent(Settings.ACTION_SETTINGS))
+        }
+    }
 
     // Settings must open only AFTER the notification-permission dialog resolves:
     // launching both at once lets Settings steal focus and dismiss the dialog.
@@ -140,32 +147,42 @@ fun LiveScanHomeCard(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
-        if (!serviceGranted) {
-            PrimaryButton(
-                text = stringResource(R.string.livescan_btn_enable),
-                onClick = { showDisclosure = true },
-                icon = Icons.Filled.PowerSettingsNew,
-            )
-        } else {
-            PrimaryButton(
-                text = stringResource(R.string.livescan_btn_open_whatsapp),
-                icon = Icons.AutoMirrored.Filled.OpenInNew,
-                onClick = {
-                    val pm = context.packageManager
-                    val launch =
-                        pm.getLaunchIntentForPackage("com.whatsapp") ?: pm.getLaunchIntentForPackage("com.whatsapp.w4b")
-                    if (launch != null) {
-                        context.startActivity(launch)
-                    } else {
-                        Toast.makeText(context, R.string.livescan_whatsapp_missing, Toast.LENGTH_SHORT).show()
-                    }
-                },
-                enabled = running,
-            )
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                TextButton(onClick = { onNavigate(Screen.AccessibilityCapture.route) }) {
-                    Text(stringResource(R.string.livescan_btn_details))
-                }
+        when {
+            !serviceGranted ->
+                PrimaryButton(
+                    text = stringResource(R.string.livescan_btn_enable),
+                    onClick = { showDisclosure = true },
+                    icon = Icons.Filled.PowerSettingsNew,
+                )
+            // Paused: offer the obvious next step instead of a greyed-out button.
+            !scanEnabled ->
+                PrimaryButton(
+                    text = stringResource(R.string.livescan_btn_resume),
+                    onClick = { viewModel.setScanEnabled(true) },
+                    icon = Icons.Filled.PlayArrow,
+                )
+            else ->
+                PrimaryButton(
+                    text = stringResource(R.string.livescan_btn_open_whatsapp),
+                    icon = Icons.AutoMirrored.Filled.OpenInNew,
+                    onClick = {
+                        val pm = context.packageManager
+                        val launch =
+                            pm.getLaunchIntentForPackage("com.whatsapp") ?: pm.getLaunchIntentForPackage("com.whatsapp.w4b")
+                        if (launch != null) {
+                            context.startActivity(launch)
+                        } else {
+                            Toast.makeText(context, R.string.livescan_whatsapp_missing, Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                )
+        }
+        // The privacy page is reachable before turning the feature on, not only after.
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            TextButton(onClick = { onNavigate(Screen.AccessibilityCapture.route) }) {
+                Text(stringResource(R.string.livescan_btn_details))
+            }
+            if (serviceGranted) {
                 TextButton(onClick = { openAccessibilitySettings() }) {
                     Text(stringResource(R.string.livescan_btn_system_settings), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }

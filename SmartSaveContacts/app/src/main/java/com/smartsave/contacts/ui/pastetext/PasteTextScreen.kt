@@ -51,8 +51,17 @@ fun PasteTextScreen(
     val context = LocalContext.current
     val clipboardEmpty = stringResource(R.string.paste_clipboard_empty)
 
+    val foundContext = LocalContext.current
     LaunchedEffect(state) {
-        if (state is CaptureResult.Found) {
+        val found = state
+        if (found is CaptureResult.Found) {
+            // Say what happened before jumping to Review, so the user isn't left guessing.
+            Toast.makeText(
+                foundContext,
+                foundContext.resources.getString(R.string.capture_found_toast, found.count),
+                Toast.LENGTH_SHORT,
+            ).show()
+            text = ""
             onExtracted()
             viewModel.resetState()
         }

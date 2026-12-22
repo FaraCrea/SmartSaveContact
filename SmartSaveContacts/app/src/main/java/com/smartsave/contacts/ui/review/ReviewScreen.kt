@@ -98,6 +98,7 @@ import com.smartsave.contacts.ui.components.GradientHeader
 import com.smartsave.contacts.ui.components.PrimaryButton
 import com.smartsave.contacts.ui.components.SectionLabel
 import com.smartsave.contacts.ui.components.SwitchRow
+import com.smartsave.contacts.numberengine.PhoneDisplay
 import com.smartsave.contacts.ui.theme.SmartTheme
 import com.smartsave.contacts.util.ShareFileHelper
 import kotlinx.coroutines.launch
@@ -124,11 +125,39 @@ fun ReviewScreen(
     var showFilters by remember { mutableStateOf(false) }
     var showExportMenu by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<ContactCandidate?>(null) }
+    val saving by viewModel.saving.collectAsState()
+    val noDupes by viewModel.noDuplicatesNotice.collectAsState()
+    var permissionDenied by remember { mutableStateOf(false) }
 
     val writeContactsPermission =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            if (granted) viewModel.saveSelectedDirectlyToContacts()
+            if (granted) viewModel.saveSelectedDirectlyToContacts(allIfNoneSelected = true) else permissionDenied = true
         }
+
+    // Before, a denied permission did nothing at all; now the user is told why and where to fix it.
+    val deniedText = stringResource(R.string.review_permission_denied)
+    val openSettingsLabel = stringResource(R.string.review_open_settings)
+    LaunchedEffect(permissionDenied) {
+        if (permissionDenied) {
+            permissionDenied = false
+            val r = snackbarHost.showSnackbar(deniedText, actionLabel = openSettingsLabel, duration = SnackbarDuration.Long)
+            if (r == SnackbarResult.ActionPerformed) {
+                runCatching {
+                    context.startActivity(
+                        Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
+                    )
+                }
+            }
+        }
+    }
+
+    val noDupesText = stringResource(R.string.review_no_dupes)
+    LaunchedEffect(noDupes) {
+        if (noDupes) {
+            viewModel.consumeNoDuplicatesNotice()
+            snackbarHost.showSnackbar(noDupesText)
+        }
+    }
 
     val summaryText = saveSummary?.let { stringResource(R.string.review_save_summary, it.saved, it.skippedDuplicates, it.failed) }
     LaunchedEffect(saveSummary) {
@@ -235,19 +264,21 @@ fun ReviewScreen(
                 BottomActionBar {
                     PrimaryButton(
                         text =
-                            if (selectedIds.isEmpty()) {
-                                stringResource(R.string.review_save_none)
-                            } else {
-                                stringResource(R.string.review_save_n, selectedIds.size)
+                            when {
+                                saving -> stringResource(R.string.review_saving)
+                                // Nothing selected: one tap saves everything shown, no "select all" step needed.
+                                selectedIds.isEmpty() -> stringResource(R.string.review_save_all_n, candidates.size)
+                                else -> stringResource(R.string.review_save_n, selectedIds.size)
                             },
                         icon = Icons.Filled.PersonAdd,
-                        enabled = selectedIds.isNotEmpty(),
+                        enabled = !saving && candidates.isNotEmpty(),
+                        loading = saving,
                         onClick = {
                             val hasPermission =
                                 ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CONTACTS) ==
                                     PackageManager.PERMISSION_GRANTED
                             if (hasPermission) {
-                                viewModel.saveSelectedDirectlyToContacts()
+                                viewModel.saveSelectedDirectlyToContacts(allIfNoneSelected = true)
                             } else {
                                 writeContactsPermission.launch(Manifest.permission.WRITE_CONTACTS)
                             }
@@ -452,7 +483,7 @@ fun ReviewScreen(
             title = { Text(stringResource(R.string.review_edit_name_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(candidate.e164, style = MaterialTheme.typography.titleMedium)
+                    Text(PhoneDisplay.pretty(candidate.e164), style = MaterialTheme.typography.titleMedium)
                     OutlinedTextField(
                         value = name,
                         onValueChange = { name = it },
@@ -615,14 +646,14 @@ private fun CandidateRow(
             Avatar(name = candidate.suggestedName, checked = checked)
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(
-                    candidate.suggestedName ?: candidate.e164,
+                    candidate.suggestedName ?: PhoneDisplay.pretty(candidate.e164),
                     style = MaterialTheme.typography.titleSmall,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (candidate.suggestedName != null) {
                     Text(
-                        candidate.e164,
+                        PhoneDisplay.pretty(candidate.e164),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

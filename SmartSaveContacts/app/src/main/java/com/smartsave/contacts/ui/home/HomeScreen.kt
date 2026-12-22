@@ -43,6 +43,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.app.NotificationManagerCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -59,6 +67,7 @@ import com.smartsave.contacts.ui.components.Chip
 import com.smartsave.contacts.ui.components.FeatureTile
 import com.smartsave.contacts.ui.components.SectionLabel
 import com.smartsave.contacts.ui.components.SoftCard
+import com.smartsave.contacts.ui.components.StepRow
 import com.smartsave.contacts.ui.components.UpdateBanner
 import com.smartsave.contacts.ui.components.pressScale
 import com.smartsave.contacts.ui.theme.SmartTheme
@@ -71,6 +80,18 @@ fun HomeScreen(
 ) {
     val summary by viewModel.summary.collectAsState()
     val updateState by viewModel.updateState.collectAsState()
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    // Shown on the WhatsApp-notification tile so users can see at a glance whether it is on.
+    var notificationOn by remember { mutableStateOf(isNotificationAccessOn(context)) }
+    DisposableEffect(lifecycleOwner) {
+        val observer =
+            LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_RESUME) notificationOn = isNotificationAccessOn(context)
+            }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     Column(
         modifier =
@@ -85,6 +106,7 @@ fun HomeScreen(
             summary = summary,
             onReview = { onNavigate(Screen.Review.route) },
             onSettings = { onNavigate(Screen.Settings.route) },
+            onStats = { onNavigate(Screen.Stats.route) },
         )
 
         Column(
@@ -97,6 +119,16 @@ fun HomeScreen(
                 onRetryInstall = viewModel::retryInstall,
                 onDismiss = viewModel::dismissUpdate,
             )
+
+            // First run: a three-step guide so a new user knows what to do.
+            if (summary.total == 0) {
+                SoftCard {
+                    SectionLabel(stringResource(R.string.home_welcome_title))
+                    StepRow(1, stringResource(R.string.home_welcome_step_1))
+                    StepRow(2, stringResource(R.string.home_welcome_step_2))
+                    StepRow(3, stringResource(R.string.home_welcome_step_3))
+                }
+            }
 
             // Flavor-specific: real card in full/accessibilityOnly, nothing in commercial.
             LiveScanHomeCard(onNavigate)
@@ -138,6 +170,8 @@ fun HomeScreen(
                     onClick = { onNavigate(Screen.NotificationCapture.route) },
                     accent = SmartTheme.brand.success,
                     accentContainer = SmartTheme.brand.successContainer,
+                    status = stringResource(if (notificationOn) R.string.home_tile_status_on else R.string.home_tile_status_off),
+                    statusActive = notificationOn,
                 )
             }
 
@@ -150,21 +184,21 @@ fun HomeScreen(
                     badge = if (summary.pending > 0) stringResource(R.string.home_badge_new, summary.pending) else null,
                     onClick = { onNavigate(Screen.Review.route) },
                 )
-                RowDivider()
+                MenuDivider()
                 MenuRow(
                     icon = Icons.Filled.History,
                     title = stringResource(R.string.home_row_history),
                     subtitle = stringResource(R.string.home_row_history_desc),
                     onClick = { onNavigate(Screen.History.route) },
                 )
-                RowDivider()
+                MenuDivider()
                 MenuRow(
                     icon = Icons.Filled.BarChart,
                     title = stringResource(R.string.home_row_stats),
                     subtitle = stringResource(R.string.home_row_stats_desc),
                     onClick = { onNavigate(Screen.Stats.route) },
                 )
-                RowDivider()
+                MenuDivider()
                 MenuRow(
                     icon = Icons.Filled.ContactPage,
                     title = stringResource(R.string.home_row_sharecard),
@@ -177,17 +211,17 @@ fun HomeScreen(
             SoftCard(contentPadding = PaddingValues(vertical = 4.dp)) {
                 MenuRow(
                     icon = Icons.Filled.Edit,
-                    title = stringResource(R.string.home_row_naming),
+                    title = stringResource(R.string.home_row_naming_v2),
                     subtitle = stringResource(R.string.home_row_naming_desc),
                     onClick = { onNavigate(Screen.NamingSettings.route) },
                 )
                 // Flavor-specific: emits its own divider + row in "full", nothing elsewhere.
                 SheetsMenuEntry(onNavigate)
-                RowDivider()
+                MenuDivider()
                 MenuRow(
                     icon = Icons.Filled.Settings,
                     title = stringResource(R.string.home_row_settings),
-                    subtitle = stringResource(R.string.home_row_settings_desc),
+                    subtitle = stringResource(R.string.home_row_settings_desc_v2),
                     onClick = { onNavigate(Screen.Settings.route) },
                 )
             }
@@ -195,8 +229,9 @@ fun HomeScreen(
     }
 }
 
+/** Divider between menu rows, aligned with the row text (also used by flavor menu entries). */
 @Composable
-private fun RowDivider() {
+fun MenuDivider() {
     HorizontalDivider(
         modifier = Modifier.padding(start = 70.dp, end = 16.dp),
         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
@@ -223,6 +258,7 @@ private fun HomeHero(
     summary: HomeSummary,
     onReview: () -> Unit,
     onSettings: () -> Unit,
+    onStats: () -> Unit,
 ) {
     val brand = SmartTheme.brand
     Column(
@@ -261,9 +297,14 @@ private fun HomeHero(
                     color = brand.onHero,
                 )
             } else {
-                Text(stringResource(R.string.home_hero_empty_title), style = MaterialTheme.typography.titleLarge, color = brand.onHero)
+                val isNew = summary.total == 0
                 Text(
-                    stringResource(R.string.home_hero_empty_desc),
+                    stringResource(if (isNew) R.string.home_hero_new_title else R.string.home_hero_empty_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = brand.onHero,
+                )
+                Text(
+                    stringResource(if (isNew) R.string.home_hero_new_desc else R.string.home_hero_empty_desc),
                     style = MaterialTheme.typography.bodyMedium,
                     color = brand.onHeroMuted,
                 )
@@ -281,6 +322,7 @@ private fun HomeHero(
                     .fillMaxWidth()
                     .clip(MaterialTheme.shapes.medium)
                     .background(Color.White.copy(alpha = 0.10f))
+                    .clickable(onClickLabel = stringResource(R.string.home_metrics_cd), role = Role.Button, onClick = onStats)
                     .padding(vertical = 10.dp),
         ) {
             HeroMetric(summary.today.toString(), stringResource(R.string.home_metric_today), Modifier.weight(1f))
@@ -375,3 +417,6 @@ fun MenuRow(
             },
     )
 }
+
+private fun isNotificationAccessOn(context: android.content.Context): Boolean =
+    NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)

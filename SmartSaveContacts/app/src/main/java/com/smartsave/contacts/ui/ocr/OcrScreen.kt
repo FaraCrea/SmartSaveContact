@@ -66,8 +66,16 @@ fun OcrScreen(
             if (saved && shot != null) viewModel.processImage(Uri.parse(shot))
         }
 
+    val foundContext = LocalContext.current
     LaunchedEffect(state) {
-        if (state is CaptureResult.Found) {
+        val found = state
+        if (found is CaptureResult.Found) {
+            // Say what happened before jumping to Review, so the user isn't left guessing.
+            Toast.makeText(
+                foundContext,
+                foundContext.resources.getString(R.string.capture_found_toast, found.count),
+                Toast.LENGTH_SHORT,
+            ).show()
             onExtracted()
             viewModel.resetState()
         }

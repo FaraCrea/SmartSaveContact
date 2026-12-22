@@ -149,4 +149,21 @@
     <string name="accessibility_active_desc">Open WhatsApp and scroll your chat list. New numbers go to Review automatically.</string>
     <string name="share_receiver_already_known">%1$d of these numbers are already in your list or Contacts.</string>
     <string name="share_receiver_done_title">Scan finished</string>
+    <string name="home_welcome_title">Start here</string>
+    <string name="home_welcome_step_1">Pick a way to capture numbers below, for example Paste Text.</string>
+    <string name="home_welcome_step_2">Numbers found go to Review automatically.</string>
+    <string name="home_welcome_step_3">In Review, tap Save All. Done.</string>
+    <string name="home_hero_new_title">No numbers yet</string>
+    <string name="home_hero_new_desc">Capture your first number and it shows up here.</string>
+    <string name="home_metrics_cd">See statistics</string>
+    <string name="home_row_naming_v2">Names &amp; Auto-save</string>
+    <string name="home_row_settings_desc_v2">Theme, language, backup and updates</string>
+    <string name="home_tile_status_on">On</string>
+    <string name="home_tile_status_off">Off</string>
+    <string name="livescan_btn_resume">Resume Live Scan</string>
+    <string name="review_save_all_n">Save All (%1$d)</string>
+    <string name="review_permission_denied">Contacts permission was denied, so the numbers can\'t be saved yet.</string>
+    <string name="review_open_settings">Open Settings</string>
+    <string name="review_no_dupes">There are no duplicate numbers.</string>
+    <string name="capture_found_toast">%1$d new numbers added to Review</string>
 </resources>

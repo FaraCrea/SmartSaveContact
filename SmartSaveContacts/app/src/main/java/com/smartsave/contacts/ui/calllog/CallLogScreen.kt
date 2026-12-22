@@ -1,5 +1,6 @@
 package com.smartsave.contacts.ui.calllog
 
+import android.widget.Toast
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -47,8 +48,16 @@ fun CallLogScreen(
             if (granted) viewModel.scanNow() else viewModel.permissionDenied()
         }
 
+    val foundContext = LocalContext.current
     LaunchedEffect(state) {
-        if (state is CaptureResult.Found) {
+        val found = state
+        if (found is CaptureResult.Found) {
+            // Say what happened before jumping to Review, so the user isn't left guessing.
+            Toast.makeText(
+                foundContext,
+                foundContext.resources.getString(R.string.capture_found_toast, found.count),
+                Toast.LENGTH_SHORT,
+            ).show()
             onExtracted()
             viewModel.resetState()
         }

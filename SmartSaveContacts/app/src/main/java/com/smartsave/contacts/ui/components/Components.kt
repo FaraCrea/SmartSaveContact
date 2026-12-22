@@ -339,6 +339,9 @@ fun FeatureTile(
     modifier: Modifier = Modifier,
     accent: Color = MaterialTheme.colorScheme.primary,
     accentContainer: Color = MaterialTheme.colorScheme.primaryContainer,
+    /** Optional on/off status shown next to the icon (e.g. whether a capture source is active). */
+    status: String? = null,
+    statusActive: Boolean = false,
 ) {
     val interaction = remember { MutableInteractionSource() }
     Surface(
@@ -349,7 +352,13 @@ fun FeatureTile(
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            IconBadge(icon = icon, containerColor = accentContainer, contentColor = accent, size = 42)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconBadge(icon = icon, containerColor = accentContainer, contentColor = accent, size = 42)
+                if (status != null) {
+                    Spacer(Modifier.weight(1f))
+                    StatusPill(text = status, active = statusActive)
+                }
+            }
             Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 subtitle,

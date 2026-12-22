@@ -90,6 +90,18 @@ class ReviewViewModel
         private val _saveSummary = MutableStateFlow<SaveSummary?>(null)
         val saveSummary: StateFlow<SaveSummary?> = _saveSummary.asStateFlow()
 
+        private val _saving = MutableStateFlow(false)
+
+        /** True while contacts are being written, so the button can't start a second, duplicate save. */
+        val saving: StateFlow<Boolean> = _saving.asStateFlow()
+
+        private val _noDuplicatesNotice = MutableStateFlow(false)
+        val noDuplicatesNotice: StateFlow<Boolean> = _noDuplicatesNotice.asStateFlow()
+
+        fun consumeNoDuplicatesNotice() {
+            _noDuplicatesNotice.value = false
+        }
+
         private val _undoDismissIds = MutableStateFlow<Set<String>>(emptySet())
         val undoDismissIds: StateFlow<Set<String>> = _undoDismissIds.asStateFlow()
 
@@ -180,10 +192,18 @@ class ReviewViewModel
             viewModelScope.launch { repository.updateName(id, name.trim().ifBlank { null }) }
         }
 
-        fun saveSelectedDirectlyToContacts() {
-            val selected = selectedCandidates()
+        /**
+         * Saves the selected rows; with [allIfNoneSelected] and nothing selected, saves every
+         * visible row ("Save All"), which is what most users want after a capture.
+         */
+        fun saveSelectedDirectlyToContacts(allIfNoneSelected: Boolean = false) {
+            if (_saving.value) return
+            val selected =
+                selectedCandidates().ifEmpty { if (allIfNoneSelected) pendingCandidates.value else emptyList() }
             if (selected.isEmpty()) return
+            _saving.value = true
             viewModelScope.launch {
+              try {
                 val prefix = userPreferences.getNamePrefix()
                 val style = userPreferences.getNameSuffixStyle()
 
@@ -207,6 +227,9 @@ class ReviewViewModel
                 // silently vanishing from the list.
                 _selectedIds.value = _selectedIds.value - doneIds
                 _saveSummary.value = SaveSummary(saved.size, dupes.size, toSave.size - saved.size)
+              } finally {
+                _saving.value = false
+              }
             }
         }
 
@@ -223,7 +246,10 @@ class ReviewViewModel
         /** Dismisses every pending exact duplicate in one tap. */
         fun dismissExactDuplicates() {
             val ids = allPending.value.filter { it.matchStatus == MatchStatus.EXACT_DUPLICATE }.map { it.id }.toSet()
-            if (ids.isEmpty()) return
+            if (ids.isEmpty()) {
+                _noDuplicatesNotice.value = true
+                return
+            }
             viewModelScope.launch {
                 repository.updateStatuses(ids, CandidateStatus.DISMISSED)
                 _undoDismissIds.value = ids

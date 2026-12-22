@@ -149,4 +149,21 @@
     <string name="accessibility_active_desc">Buka WhatsApp dan gulir daftar chat. Nomor baru otomatis masuk ke Review.</string>
     <string name="share_receiver_already_known">%1$d nomor ini sudah ada di daftar atau di Kontak.</string>
     <string name="share_receiver_done_title">Selesai dipindai</string>
+    <string name="home_welcome_title">Mulai dari sini</string>
+    <string name="home_welcome_step_1">Pilih cara menangkap nomor di bawah, misalnya Tempel Teks.</string>
+    <string name="home_welcome_step_2">Nomor yang ditemukan otomatis masuk ke Review.</string>
+    <string name="home_welcome_step_3">Di Review, ketuk Simpan Semua. Selesai.</string>
+    <string name="home_hero_new_title">Belum ada nomor</string>
+    <string name="home_hero_new_desc">Tangkap nomor pertamamu, hasilnya muncul di sini.</string>
+    <string name="home_metrics_cd">Lihat statistik</string>
+    <string name="home_row_naming_v2">Nama &amp; Simpan Otomatis</string>
+    <string name="home_row_settings_desc_v2">Tema, bahasa, cadangan, dan pembaruan</string>
+    <string name="home_tile_status_on">Aktif</string>
+    <string name="home_tile_status_off">Belum aktif</string>
+    <string name="livescan_btn_resume">Lanjutkan Live Scan</string>
+    <string name="review_save_all_n">Simpan Semua (%1$d)</string>
+    <string name="review_permission_denied">Izin Kontak ditolak, jadi nomor belum bisa disimpan.</string>
+    <string name="review_open_settings">Buka Pengaturan</string>
+    <string name="review_no_dupes">Tidak ada nomor duplikat.</string>
+    <string name="capture_found_toast">%1$d nomor baru masuk ke Review</string>
 </resources>
