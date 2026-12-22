@@ -1,4 +1,4 @@
-"""Publish SmartSave Contacts release APKs to GitHub Releases (FaraCrea/AutoSaveContact_Releases, public).
+"""Publish SmartSave Contacts release APKs to GitHub Releases (FaraCrea/SmartSaveContact_Release, public).
 
 The app checks this repo's latest release on its own (see update/UpdateChecker.kt),
 so publishing a release with a higher version is all it takes to roll out an update.
@@ -23,7 +23,7 @@ import urllib.request
 import urllib.error
 from pathlib import Path
 
-REPO = "FaraCrea/AutoSaveContact_Releases"
+REPO = "FaraCrea/SmartSaveContact_Release"
 ROOT = Path(__file__).resolve().parent.parent / "SmartSaveContacts"
 FLAVORS = {"full": "full", "accessibilityOnly": "accessibilityOnly", "commercial": "commercial"}
 

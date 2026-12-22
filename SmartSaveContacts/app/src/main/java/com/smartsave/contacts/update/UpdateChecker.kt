@@ -232,7 +232,7 @@ class UpdateChecker
             }
 
         companion object {
-            const val REPO = "FaraCrea/AutoSaveContact_Releases"
+            const val REPO = "FaraCrea/SmartSaveContact_Release"
             private const val AUTO_CHECK_INTERVAL_MS = 6L * 60 * 60 * 1000
 
             /** Picks the APK built for this flavor, e.g. `SmartSave-full-v1.2.0.apk`. */
