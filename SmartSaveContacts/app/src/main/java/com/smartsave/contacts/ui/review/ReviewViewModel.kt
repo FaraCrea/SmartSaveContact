@@ -238,7 +238,8 @@ class ReviewViewModel
             if (ids.isEmpty()) return
             viewModelScope.launch {
                 repository.updateStatuses(ids, CandidateStatus.DISMISSED)
-                _undoDismissIds.value = ids
+                // Added to, not replaced: a second dismiss while the snackbar is up keeps the first undoable.
+                _undoDismissIds.value = _undoDismissIds.value + ids
                 _selectedIds.value = emptySet()
             }
         }
@@ -252,7 +253,8 @@ class ReviewViewModel
             }
             viewModelScope.launch {
                 repository.updateStatuses(ids, CandidateStatus.DISMISSED)
-                _undoDismissIds.value = ids
+                // Added to, not replaced: a second dismiss while the snackbar is up keeps the first undoable.
+                _undoDismissIds.value = _undoDismissIds.value + ids
                 _selectedIds.value = _selectedIds.value - ids
             }
         }
@@ -261,7 +263,7 @@ class ReviewViewModel
         fun dismissOne(id: String) {
             viewModelScope.launch {
                 repository.updateStatus(id, CandidateStatus.DISMISSED)
-                _undoDismissIds.value = setOf(id)
+                _undoDismissIds.value = _undoDismissIds.value + id
                 _selectedIds.value = _selectedIds.value - id
             }
         }
